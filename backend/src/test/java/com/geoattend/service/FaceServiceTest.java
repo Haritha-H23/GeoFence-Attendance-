@@ -55,9 +55,9 @@ class FaceServiceTest {
     void matchFacesFromImage_returnsEmptyWhenNoRegisteredStudents() {
         when(faceDescriptorRepository.findAll()).thenReturn(List.of());
 
-        List<Long> result = faceService.matchFacesFromImage(null, 1L);
+        FaceService.FaceMatchResult result = faceService.matchFacesFromImage(null, 1L);
 
-        assertEquals(List.of(), result);
+        assertEquals(List.of(), result.getMatchedIds());
     }
 
     @Test

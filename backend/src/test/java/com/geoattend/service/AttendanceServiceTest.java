@@ -1,3 +1,4 @@
+
 package com.geoattend.service;
 
 import com.geoattend.dto.AppDtos.LocationRequest;
@@ -19,10 +20,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.HashSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -52,19 +55,30 @@ class AttendanceServiceTest {
         record.setSession(session);
         record.setStudent(student);
         record.setStatus(AttendanceRecord.Status.ABSENT);
-        record.setGeoVerified(true);   // geo already verified
+        record.setGeoVerified(true);
         record.setFaceVerified(false);
 
         MultipartFile photo = mock(MultipartFile.class);
+
         when(photo.isEmpty()).thenReturn(false);
-        when(sessionRepository.findById(1L)).thenReturn(Optional.of(session));
-        when(faceService.matchFacesFromImage(eq(photo), any())).thenReturn(List.of(10L));
-        when(recordRepository.findBySession(session)).thenReturn(List.of(record));
+        when(sessionRepository.findById(1L))
+                .thenReturn(Optional.of(session));
+
+        when(faceService.matchFacesFromImage(eq(photo), anyLong()))
+                .thenReturn(new FaceService.FaceMatchResult(
+                        List.of(10L), 1
+                ));
+
+        when(recordRepository.findBySession(session))
+                .thenReturn(List.of(record));
 
         attendanceService.markAttendanceByFace(1L, photo);
 
         assertTrue(record.getFaceVerified());
-        assertEquals(AttendanceRecord.Status.PRESENT, record.getStatus());
+        assertEquals(
+                AttendanceRecord.Status.PRESENT,
+                record.getStatus()
+        );
     }
 
     @Test
@@ -83,15 +97,26 @@ class AttendanceServiceTest {
         record.setFaceVerified(false);
 
         MultipartFile photo = mock(MultipartFile.class);
+
         when(photo.isEmpty()).thenReturn(false);
-        when(sessionRepository.findById(2L)).thenReturn(Optional.of(session));
-        when(faceService.matchFacesFromImage(eq(photo), any())).thenReturn(List.of(20L));
-        when(recordRepository.findBySession(session)).thenReturn(List.of(record));
+        when(sessionRepository.findById(2L))
+                .thenReturn(Optional.of(session));
+
+        when(faceService.matchFacesFromImage(eq(photo), anyLong()))
+                .thenReturn(new FaceService.FaceMatchResult(
+                        List.of(20L), 1
+                ));
+
+        when(recordRepository.findBySession(session))
+                .thenReturn(List.of(record));
 
         attendanceService.markAttendanceByFace(2L, photo);
 
         assertTrue(record.getFaceVerified());
-        assertEquals(AttendanceRecord.Status.ABSENT, record.getStatus());
+        assertEquals(
+                AttendanceRecord.Status.ABSENT,
+                record.getStatus()
+        );
     }
 
     @Test
@@ -109,12 +134,18 @@ class AttendanceServiceTest {
         record.setGeoVerified(false);
         record.setFaceVerified(false);
 
-        when(sessionRepository.findById(3L)).thenReturn(Optional.of(session));
-        when(recordRepository.findBySession(session)).thenReturn(List.of(record));
+        when(sessionRepository.findById(3L))
+                .thenReturn(Optional.of(session));
+
+        when(recordRepository.findBySession(session))
+                .thenReturn(List.of(record));
 
         attendanceService.markAttendanceByFace(3L, null);
 
-        assertEquals(AttendanceRecord.Status.ABSENT, record.getStatus());
+        assertEquals(
+                AttendanceRecord.Status.ABSENT,
+                record.getStatus()
+        );
     }
 
     @Test
@@ -131,7 +162,7 @@ class AttendanceServiceTest {
 
         Student student = new Student();
         student.setId(90L);
-        student.setEnrolledCourses(new java.util.HashSet<>(List.of(course)));
+        student.setEnrolledCourses(new HashSet<>(List.of(course)));
 
         AttendanceRecord record = new AttendanceRecord();
         record.setSession(session);
@@ -147,9 +178,14 @@ class AttendanceServiceTest {
         req.setAccuracy(5.0);
         req.setLocationName("SKCET Food Court");
 
-        when(studentRepository.findByUserId(55L)).thenReturn(Optional.of(student));
-        when(sessionRepository.findByCourseAndActiveTrue(course)).thenReturn(Optional.of(session));
-        when(recordRepository.findBySessionAndStudent(session, student)).thenReturn(Optional.of(record));
+        when(studentRepository.findByUserId(55L))
+                .thenReturn(Optional.of(student));
+
+        when(sessionRepository.findByCourseAndActiveTrue(course))
+                .thenReturn(Optional.of(session));
+
+        when(recordRepository.findBySessionAndStudent(session, student))
+                .thenReturn(Optional.of(record));
 
         attendanceService.verifyStudentLocation(55L, req);
 

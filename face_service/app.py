@@ -107,14 +107,13 @@ def detect_faces_with_fallback(img_path):
 
 
 def get_embedding(img_path):
-    # Enhance image for better detection of distant faces
     enhanced_path = enhance_image_for_detection(img_path)
     
     result = DeepFace.represent(
         img_path=enhanced_path,
         model_name=MODEL,
-        detector_backend=DETECTOR,
-        enforce_detection=False   # let us handle 0-face case ourselves
+        detector_backend="opencv",
+        enforce_detection=False
     )
     
     # Clean up enhanced image if it's different from original
